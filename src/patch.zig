@@ -1,0 +1,33 @@
+const std = @import("std");
+
+pub const Error = error{
+    InvalidPatch,
+    ChecksumMismatch,
+    OutOfMemory,
+};
+
+const magic = "ZBP1";
+const block_size = 16;
+
+fn writeVarint(out: *std.ArrayList(u8), value_in: usize) !void {
+    var value = value_in;
+    while (value >= 0x80) {
+        try out.append(@as(u8, @intCast((value & 0x7f) | 0x80)));
+        value >>= 7;
+    }
+    try out.append(@as(u8, @intCast(value)));
+}
+
+fn readVarint(data: []const u8, pos: *usize) Error!usize {
+    var result: usize = 0;
+    var shift: u6 = 0;
+    while (true) {
+        if (pos.* >= data.len) return error.InvalidPatch;
+        const byte = data[pos.*];
+        pos.* += 1;
+        result |= @as(usize, byte & 0x7f) << shift;
+        if ((byte & 0x80) == 0) return result;
+        if (shift >= 56) return error.InvalidPatch;
+        shift += 7;
+    }
+}
