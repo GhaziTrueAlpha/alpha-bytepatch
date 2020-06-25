@@ -48,3 +48,33 @@ pub fn makePatch(allocator: std.mem.Allocator, old: []const u8, new: []const u8)
     try out.appendSlice(&digest);
     return out.toOwnedSlice();
 }
+
+pub fn applyPatch(allocator: std.mem.Allocator, old: []const u8, patch: []const u8) ![]u8 {
+    if (patch.len < magic.len + 33 or !std.mem.eql(u8, patch[0..magic.len], magic)) return error.InvalidPatch;
+    var out = std.ArrayList(u8).init(allocator);
+    errdefer out.deinit();
+    var pos: usize = magic.len;
+    while (true) {
+        if (pos >= patch.len) return error.InvalidPatch;
+        const op = patch[pos];
+        pos += 1;
+        switch (op) {
+            0 => break,
+            1 => {
+                const off = try readVarint(patch, &pos);
+                const len = try readVarint(patch, &pos);
+                if (off > old.len or len > old.len - off) return error.InvalidPatch;
+                try out.appendSlice(old[off .. off + len]);
+            },
+            2 => {
+                const len = try readVarint(patch, &pos);
+                if (len > patch.len - pos) return error.InvalidPatch;
+                try out.appendSlice(patch[pos .. pos + len]);
+                pos += len;
+            },
+            else => return error.InvalidPatch,
+        }
+    }
+    if (patch.len - pos != 32) return error.InvalidPatch;
+    return out.toOwnedSlice();
+}
