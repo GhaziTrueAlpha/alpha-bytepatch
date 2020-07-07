@@ -3,3 +3,6 @@
 ## v0.2.0 — 2020-02-07
 - review implement insert-only patch encoder with digest trailer implementation notes in DEVLOG
 
+## v0.5.0 — 2020-07-07
+- record add bytepatch CLI with diff and apply subcommands implementation notes in DEVLOG
+

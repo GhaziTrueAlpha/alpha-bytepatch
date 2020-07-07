@@ -4,11 +4,14 @@
 
 **Stack:** Zig
 
-**Status:** v0.2.0 development checkpoint (2020-02-07)
+**Status:** v0.5.0 development checkpoint (2020-07-07)
 
 ## Recent checkpoints
 - v0.1.0 (2020-01-26): add patch error set, magic constant, and LEB128 varint codec
 - v0.2.0 (2020-02-07): review implement insert-only patch encoder with digest trailer implementation notes in DEVLOG
+- v0.3.0 (2020-05-06): implement insert-only patch encoder with digest trailer
+- v0.4.0 (2020-06-25): add patch decoder with COPY, INSERT, END opcodes and bounds checks
+- v0.5.0 (2020-07-07): record add bytepatch CLI with diff and apply subcommands implementation notes in DEVLOG
 
 ## Next milestone
-- v0.3.0: implement insert-only patch encoder with digest trailer
+- v0.6.0: add bytepatch CLI with diff and apply subcommands
