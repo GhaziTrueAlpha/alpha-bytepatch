@@ -6,3 +6,6 @@
 ## v0.5.0 — 2020-07-07
 - record add bytepatch CLI with diff and apply subcommands implementation notes in DEVLOG
 
+## v0.7.0 — 2020-10-29
+- outline index aligned old blocks and emit COPY operations for shared regions implementation notes in DEVLOG
+
