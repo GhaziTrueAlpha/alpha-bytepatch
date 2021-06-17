@@ -9,6 +9,11 @@ pub const Error = error{
 const magic = "ZBP1";
 const block_size = 16;
 
+const Match = struct {
+    off: usize,
+    len: usize,
+};
+
 fn writeVarint(out: *std.ArrayList(u8), value_in: usize) !void {
     var value = value_in;
     while (value >= 0x80) {
@@ -32,15 +37,59 @@ fn readVarint(data: []const u8, pos: *usize) Error!usize {
     }
 }
 
+fn hashBlock(b: []const u8) u64 {
+    var h: u64 = 14695981039346656037;
+    for (b[0..block_size]) |c| {
+        h ^= c;
+        h *%= 1099511628211;
+    }
+    return h;
+}
+
 pub fn makePatch(allocator: std.mem.Allocator, old: []const u8, new: []const u8) ![]u8 {
-    _ = old;
     var out = std.ArrayList(u8).init(allocator);
     errdefer out.deinit();
     try out.appendSlice(magic);
-    if (new.len > 0) {
+    var index = std.AutoHashMap(u64, usize).init(allocator);
+    defer index.deinit();
+    if (old.len >= block_size) {
+        var i: usize = 0;
+        while (i + block_size <= old.len) : (i += block_size) {
+            try index.put(hashBlock(old[i..][0..block_size]), i);
+        }
+    }
+    var pending = std.ArrayList(u8).init(allocator);
+    defer pending.deinit();
+    var pos: usize = 0;
+    while (pos < new.len) {
+        var matched: ?Match = null;
+        if (new.len - pos >= block_size) {
+            if (index.get(hashBlock(new[pos..][0..block_size]))) |off| {
+                if (std.mem.eql(u8, old[off..][0..block_size], new[pos..][0..block_size])) {
+                    matched = Match{ .off = off, .len = block_size };
+                }
+            }
+        }
+        if (matched) |m| {
+            if (pending.items.len > 0) {
+                try out.append(2);
+                try writeVarint(&out, pending.items.len);
+                try out.appendSlice(pending.items);
+                pending.clearRetainingCapacity();
+            }
+            try out.append(1);
+            try writeVarint(&out, m.off);
+            try writeVarint(&out, m.len);
+            pos += m.len;
+        } else {
+            try pending.append(new[pos]);
+            pos += 1;
+        }
+    }
+    if (pending.items.len > 0) {
         try out.append(2);
-        try writeVarint(&out, new.len);
-        try out.appendSlice(new);
+        try writeVarint(&out, pending.items.len);
+        try out.appendSlice(pending.items);
     }
     try out.append(0);
     var digest: [32]u8 = undefined;
