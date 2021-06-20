@@ -9,3 +9,6 @@
 ## v0.7.0 — 2020-10-29
 - outline index aligned old blocks and emit COPY operations for shared regions implementation notes in DEVLOG
 
+## v0.9.0 — 2021-06-20
+- polish extend matched COPY runs byte-by-byte beyond the initial block implementation notes in DEVLOG
+
