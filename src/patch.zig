@@ -66,7 +66,9 @@ pub fn makePatch(allocator: std.mem.Allocator, old: []const u8, new: []const u8)
         if (new.len - pos >= block_size) {
             if (index.get(hashBlock(new[pos..][0..block_size]))) |off| {
                 if (std.mem.eql(u8, old[off..][0..block_size], new[pos..][0..block_size])) {
-                    matched = Match{ .off = off, .len = block_size };
+                    var len: usize = block_size;
+                    while (off + len < old.len and pos + len < new.len and old[off + len] == new[pos + len]) : (len += 1) {}
+                    matched = Match{ .off = off, .len = len };
                 }
             }
         }
