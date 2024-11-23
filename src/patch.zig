@@ -127,5 +127,8 @@ pub fn applyPatch(allocator: std.mem.Allocator, old: []const u8, patch: []const 
         }
     }
     if (patch.len - pos != 32) return error.InvalidPatch;
+    var digest: [32]u8 = undefined;
+    std.crypto.hash.sha2.Sha256.hash(out.items, &digest, .{});
+    if (!std.mem.eql(u8, &digest, patch[pos..])) return error.ChecksumMismatch;
     return out.toOwnedSlice();
 }
