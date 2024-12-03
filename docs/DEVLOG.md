@@ -12,3 +12,6 @@
 ## v0.9.0 — 2021-06-20
 - polish extend matched COPY runs byte-by-byte beyond the initial block implementation notes in DEVLOG
 
+## v0.12.0 — 2024-12-03
+- document polish CLI usage, error reporting, and distinct exit codes implementation notes in DEVLOG
+
