@@ -15,3 +15,6 @@
 ## v0.12.0 — 2024-12-03
 - document polish CLI usage, error reporting, and distinct exit codes implementation notes in DEVLOG
 
+## v0.14.0 — 2025-01-24
+- capture add roundtrip test proving shared region patches shrink output implementation notes in DEVLOG
+
