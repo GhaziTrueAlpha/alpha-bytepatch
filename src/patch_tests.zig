@@ -41,3 +41,24 @@ test "rejects truncated patches and trailing garbage" {
     padded[p.len] = 0;
     try std.testing.expectError(error.InvalidPatch, patch.applyPatch(allocator, old, padded));
 }
+
+test "handles empty inputs, identical files, and trailing copies" {
+    const empty = "";
+    const hello = "hello bytepatch";
+    const p1 = try patch.makePatch(allocator, empty, hello);
+    defer allocator.free(p1);
+    const r1 = try patch.applyPatch(allocator, empty, p1);
+    defer allocator.free(r1);
+    try std.testing.expectEqualSlices(u8, hello, r1);
+    const block = "A0123456789abcde";
+    const p2 = try patch.makePatch(allocator, block, block);
+    defer allocator.free(p2);
+    const r2 = try patch.applyPatch(allocator, block, p2);
+    defer allocator.free(r2);
+    try std.testing.expectEqualSlices(u8, block, r2);
+    const p3 = try patch.makePatch(allocator, hello, empty);
+    defer allocator.free(p3);
+    const r3 = try patch.applyPatch(allocator, hello, p3);
+    defer allocator.free(r3);
+    try std.testing.expectEqual(@as(usize, 0), r3.len);
+}
