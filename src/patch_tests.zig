@@ -62,3 +62,18 @@ test "handles empty inputs, identical files, and trailing copies" {
     defer allocator.free(r3);
     try std.testing.expectEqual(@as(usize, 0), r3.len);
 }
+
+test "rejects overlong varint encoding" {
+    const old = "payload";
+    var bad = std.ArrayList(u8).init(allocator);
+    defer bad.deinit();
+    try bad.appendSlice("ZBP1");
+    try bad.append(1);
+    var i: usize = 0;
+    while (i < 10) : (i += 1) try bad.append(0xff);
+    try bad.append(0);
+    var digest: [32]u8 = undefined;
+    std.crypto.hash.sha2.Sha256.hash("payload", &digest, .{});
+    try bad.appendSlice(&digest);
+    try std.testing.expectError(error.InvalidPatch, patch.applyPatch(allocator, old, bad.items));
+}

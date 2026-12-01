@@ -8,6 +8,7 @@ pub const Error = error{
 
 const magic = "ZBP1";
 const block_size = 16;
+const max_output = 512 * 1024 * 1024;
 
 const Match = struct {
     off: usize,
@@ -115,11 +116,13 @@ pub fn applyPatch(allocator: std.mem.Allocator, old: []const u8, patch: []const 
                 const off = try readVarint(patch, &pos);
                 const len = try readVarint(patch, &pos);
                 if (off > old.len or len > old.len - off) return error.InvalidPatch;
+                if (out.items.len + len > max_output) return error.InvalidPatch;
                 try out.appendSlice(old[off .. off + len]);
             },
             2 => {
                 const len = try readVarint(patch, &pos);
                 if (len > patch.len - pos) return error.InvalidPatch;
+                if (out.items.len + len > max_output) return error.InvalidPatch;
                 try out.appendSlice(patch[pos .. pos + len]);
                 pos += len;
             },

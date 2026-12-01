@@ -1,18 +1,34 @@
 # Bytepatch: aligned-block binary delta patches with SHA-256 trailers
 
-> Shipping full binary releases or firmware images for every tiny change wastes bandwidth. Bytepatch builds compact delta patches using block-copy and insert operations, then applies them with strict bounds checking and a SHA-256 digest trailer so corrupted patches fail loudly.
+Shipping full binary releases or firmware images for every tiny change wastes bandwidth. Bytepatch builds compact delta patches using block-copy and insert operations, then applies them with strict bounds checking and a SHA-256 digest trailer so corrupted patches fail loudly.
 
-**Stack:** Zig
+**Stack:** Zig  
+**Edition:** Public  
+**Maintainer:** Alpha Insiders
 
-**Status:** v0.14.0 development checkpoint (2025-01-24)
+## Features
+- Diff mode indexes 16-byte aligned blocks and emits COPY plus INSERT operations with forward match extension
+- Apply mode reconstructs outputs from an old file and verifies a SHA-256 digest trailer
+- LEB128 varint encoding with overflow guards and strict bounds checks on every operation
+- Memory and output caps protect the CLI from malformed or amplification-style patches
 
-## Recent checkpoints
-- v0.9.0 (2021-06-20): polish extend matched COPY runs byte-by-byte beyond the initial block implementation notes in DEVLOG
-- v0.10.0 (2023-10-14): extend matched COPY runs byte-by-byte beyond the initial block
-- v0.11.0 (2024-11-23): verify SHA-256 trailer during apply and reject corrupted patches
-- v0.12.0 (2024-12-03): document polish CLI usage, error reporting, and distinct exit codes implementation notes in DEVLOG
-- v0.13.0 (2025-01-21): polish CLI usage, error reporting, and distinct exit codes
-- v0.14.0 (2025-01-24): capture add roundtrip test proving shared region patches shrink output implementation notes in DEVLOG
+## Quick start
+```bash
+zig build-exe src/main.zig -O ReleaseSafe -femit-bin=bytepatch; ./bytepatch diff old.bin new.bin change.zbp; ./bytepatch apply old.bin change.zbp restored.bin
+```
 
-## Next milestone
-- v0.15.0: add roundtrip test proving shared region patches shrink output
+## Project layout
+- `CHANGELOG.md`
+- `LICENSE`
+- `README.md`
+- `VERSION`
+- `docs/DEVLOG.md`
+- `src/main.zig`
+- `src/patch.zig`
+- `src/patch_tests.zig`
+
+## Versioning
+This repository follows a versioned commit timeline: each commit in the history records a concrete milestone, starting from 0.1.0 up to v1.0.0. See `CHANGELOG.md` for the full release timeline.
+
+## License
+MIT © 2026 Alpha Insiders
